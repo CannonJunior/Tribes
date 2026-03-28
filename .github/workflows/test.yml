@@ -1,0 +1,59 @@
+# test.yml
+# Runs the GUT unit test suite on every push and pull request.
+# Uses a Linux runner — fast and free. No macOS runner needed for unit tests
+# because src/core/ has zero Godot node dependencies (pure GDScript classes).
+#
+# Reason: Separating test runs (Linux, cheap) from iOS builds (macOS, expensive)
+# lets developers get fast feedback on every commit without burning macOS minutes.
+
+name: Tests
+
+on:
+  push:
+    branches: ["main", "dev"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  gut-tests:
+    name: GUT Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive  # Pulls in addons/gut if added as a submodule
+
+      - name: Install Godot 4.3
+        run: |
+          GODOT_VERSION="4.3"
+          wget -q \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" \
+            -O godot.zip
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+
+      - name: Verify install
+        run: godot --version
+
+      - name: Run GUT tests (headless)
+        run: |
+          godot --headless \
+            --script addons/gut/gut_cmdln.gd \
+            -gdir=res://tests/ \
+            -ginclude_subdirs \
+            -gexit \
+            -glog=2
+        timeout-minutes: 5
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gut-results
+          path: |
+            .gut_temp/
+            gut_output.xml
+          if-no-files-found: ignore

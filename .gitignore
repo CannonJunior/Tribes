@@ -1,0 +1,45 @@
+# Godot-specific
+.godot/
+*.translation
+*.import
+
+# Export presets may contain signing secrets — keep out of version control.
+# Commit it manually when it contains no secrets, or use CI env vars for secrets.
+export_presets.cfg
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode / iOS build output
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+ios/build/
+ios/fastlane/report.xml
+ios/fastlane/Preview.html
+ios/fastlane/README.md
+ios/fastlane/test_output/
+
+# Signing secrets — NEVER commit these
+ios/fastlane/Appfile
+AuthKey_*.p8
+*.mobileprovision
+*.p12
+
+# Godot export binaries
+*.x86_64
+*.pck
+*.apk
+*.ipa
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+gut_output.xml
+.gut_temp/

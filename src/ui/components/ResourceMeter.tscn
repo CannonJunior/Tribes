@@ -1,0 +1,28 @@
+[gd_scene load_steps=2 format=3 uid="uid://bt2_res_meter"]
+
+[ext_resource type="Script" path="res://src/ui/components/ResourceMeter.gd" id="1_script"]
+
+[node name="ResourceMeter" type="HBoxContainer"]
+custom_minimum_size = Vector2(170, 24)
+script = ExtResource("1_script")
+theme_override_constants/separation = 6
+
+[node name="Icon" type="Label" parent="."]
+layout_mode = 2
+text = "⚡"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1.0, 0.843, 0.0, 1)
+
+[node name="Bar" type="ProgressBar" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(100, 16)
+max_value = 10.0
+value = 0.0
+show_percentage = false
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+text = "0.0 / 10"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1.0, 0.843, 0.0, 1)

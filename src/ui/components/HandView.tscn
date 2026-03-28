@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://bt5_hand_view"]
+
+[ext_resource type="Script" path="res://src/ui/components/HandView.gd" id="1_script"]
+
+[node name="HandView" type="HBoxContainer"]
+custom_minimum_size = Vector2(360, 140)
+script = ExtResource("1_script")
+alignment = 1
+theme_override_constants/separation = 4

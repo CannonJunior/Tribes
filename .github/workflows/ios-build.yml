@@ -1,0 +1,81 @@
+# ios-build.yml
+# Builds and signs the iOS app, uploads to TestFlight.
+# Triggered on version tags (v*) to conserve macOS runner minutes.
+#
+# Reason: Apple requires Xcode for signing and packaging — this is a hard Apple
+# constraint, not a tooling limitation. The macOS runner handles Xcode automatically;
+# Linux developers never need to install Xcode locally.
+#
+# Required GitHub secrets:
+#   MATCH_PASSWORD         — fastlane match encryption password
+#   MATCH_GIT_URL          — git repo URL for match certificates
+#   APP_SPECIFIC_PASSWORD  — Apple ID app-specific password
+#   ASC_KEY_ID             — App Store Connect API key ID
+#   ASC_ISSUER_ID          — App Store Connect issuer ID
+#   ASC_API_KEY            — App Store Connect API key content (base64)
+
+name: iOS Build & TestFlight
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    name: Build iOS
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Godot 4.3 with iOS templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: "4.3.0"
+          use-dotnet: false
+          include-templates: true
+
+      - name: Import project assets (headless)
+        run: godot --headless --import || true
+        timeout-minutes: 3
+
+      - name: Export iOS Xcode project
+        run: |
+          mkdir -p ios/
+          godot --headless --export-release "iOS" ios/Tribes.xcodeproj
+        timeout-minutes: 10
+
+      - name: Setup Ruby + fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+          working-directory: ios/
+
+      - name: Sync certificates (fastlane match)
+        env:
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD: ${{ secrets.APP_SPECIFIC_PASSWORD }}
+        run: cd ios && bundle exec fastlane ios certificates
+        timeout-minutes: 5
+
+      - name: Build archive and upload to TestFlight
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.ASC_API_KEY }}
+        run: cd ios && bundle exec fastlane ios beta
+        timeout-minutes: 30
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tribes-ios-${{ github.ref_name }}
+          path: ios/*.ipa
+          if-no-files-found: warn

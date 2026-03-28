@@ -1,0 +1,37 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; but the file format allows direct editing.
+;
+; Format:
+;   [section] ; section goes until next section or end of file
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Tribes"
+config/description="A fast-paced 2-player card game"
+config/version="0.1.0"
+run/main_scene="res://src/ui/MainMenu.tscn"
+config/features=PackedStringArray("4.3", "Mobile")
+config/icon="res://icon.svg"
+
+[autoload]
+
+CardRegistry="*res://src/data/CardRegistry.gd"
+
+[display]
+
+window/size/viewport_width=390
+window/size/viewport_height=844
+window/size/resizable=false
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.102, 0.039, 0.18, 1)
